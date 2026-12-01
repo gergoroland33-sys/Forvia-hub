@@ -313,6 +313,16 @@
         }
         @keyframes warningBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
+        /* --- OPCIONÁLIS NOZZLE-TÍPUS HOZZÁRENDELÉS --- */
+        .nozzle-association { margin: 0 0 15px; padding: 12px; border: 1px solid #bfdbfe; border-radius: 10px; background: linear-gradient(135deg, #f8fbff, #eff6ff); }
+        .nozzle-association-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:3px; }
+        .nozzle-association label { font-size:.8rem; font-weight:900; color:var(--primary-light); text-transform:uppercase; }
+        .nozzle-optional-tag { padding:3px 7px; border-radius:999px; background:#dbeafe; color:#1d4ed8; font-size:.62rem; font-weight:900; letter-spacing:.04em; white-space:nowrap; }
+        .nozzle-association-note { margin:0; color:#64748b; font-size:.72rem; font-weight:700; line-height:1.35; }
+        #nozzleType { margin-top:8px; min-height:46px; background:#fff; border-color:#93c5fd; text-transform:none; }
+        #nozzleType:focus { box-shadow:0 0 0 3px rgba(59,130,246,.14); }
+        .nozzle-type-inline { display:inline-flex; margin-left:5px; padding:1px 5px; border-radius:5px; background:#dbeafe; color:#1d4ed8; font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:900; }
+        @media (max-width: 480px) { .modal-box { width:calc(100% - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; padding:18px; } .nozzle-association { padding:11px; } #nozzleType { font-size:1rem; } }
         #report-generator-container { position: fixed; left: -10000px; top: 0; width: 1200px; background-color: white; z-index: 9999; font-family: 'Roboto', sans-serif; color: #2c3e50; }
         .rep-header { padding: 30px; background: #0f172a; color: white; display:flex; justify-content: space-between; align-items:center; }
         .rep-title { font-size: 2rem; font-weight: 900; }
@@ -566,6 +576,25 @@
                 </select>
             </div>
             
+            <div class="nozzle-association">
+                <div class="nozzle-association-head">
+                    <label for="nozzleType">Nozzle-típus társítása</label>
+                    <span class="nozzle-optional-tag">OPCIONÁLIS</span>
+                </div>
+                <p class="nozzle-association-note">Csak akkor válaszd ki, ha a hiba a behelyezett nozzle-hez kötődik. Üresen hagyva a meglévő hibafelvétel változatlan marad.</p>
+                <select id="nozzleType" class="form-control" aria-label="Hibás nozzle típusa">
+                    <option value="">Nincs nozzle-típus társítva</option>
+                    <optgroup label="High-speed">
+                        <option>HG33C</option><option>HG52C</option><option>HG82C</option><option>HG13C</option><option>HV13C</option><option>HV14C</option><option>HV15C</option><option>HV19C</option><option>PK01C</option>
+                    </optgroup>
+                    <optgroup label="Middle-size odd-shaped">
+                        <option>BC31</option><option>BF01</option><option>BF02</option><option>BF04</option><option>BF06</option><option>BG46</option><option>BT32</option>
+                    </optgroup>
+                    <optgroup label="Multi-functional">
+                        <option>FA04</option><option>FA05</option><option>FA06</option><option>FF01</option><option>FF02</option><option>WC01</option><option>WC02</option><option>WC03</option><option>WC10</option><option>WC40</option><option>WK01</option><option>WT14</option><option>WT32</option><option>WT46</option><option>WT51</option><option>WT69</option><option>FC13</option><option>FC35</option><option>FC45</option>
+                    </optgroup>
+                </select>
+            </div>
             <div id="otherInputContainer" style="display:none; margin-bottom:15px;">
                 <label style="font-size:0.8rem; font-weight:900; color:var(--primary-light); text-transform:uppercase;">Leírás:</label>
                 <input type="text" id="otherReasonText" class="form-control" placeholder="Hiba pontos leírása...">
@@ -983,7 +1012,8 @@
                     const dateObj = new Date(errorData.timestamp);
                     const timeStr = dateObj.toLocaleDateString('hu-HU') + ' ' + dateObj.toLocaleTimeString('hu-HU', {hour:'2-digit', minute:'2-digit'});
                     const shiftStr = getShiftInfo(errorData.timestamp);
-                    tooltip = `title="Kikapcsolva: ${timeStr}&#10;Műszak: ${shiftStr}&#10;Ok: ${errorData.reason}"`;
+                    const nozzleInfo = errorData.nozzleType ? `&#10;Nozzle típus: ${errorData.nozzleType}` : "";
+                    tooltip = `title="Kikapcsolva: ${timeStr}&#10;Műszak: ${shiftStr}${nozzleInfo}&#10;Ok: ${errorData.reason}"`;
                 }
 
                 html += `<div class="nozzle-btn ${isError}" ${tooltip} onclick="window.openModal('${line}', '${key}', ${mId}, ${side}, ${i})">${i}</div>`;
@@ -1028,7 +1058,7 @@
                             const parts = key.split('_'); 
                             const side = parts[1].replace('S','');
                             const nozzle = parts[2].replace('N','');
-                            machineErrorList.push({ side, nozzle, reason: errorData.reason });
+                            machineErrorList.push({ side, nozzle, reason: errorData.reason, nozzleType: errorData.nozzleType || "" });
                         }
                     });
 
@@ -1047,7 +1077,7 @@
                             detailsHtml += `
                                 <div class="rep-err-item">
                                     <span>⚠️</span> 
-                                    <span class="rep-err-loc">${sideLabel} / Nozzle ${err.nozzle}:</span> 
+                                    <span class="rep-err-loc">${sideLabel} / Nozzle ${err.nozzle}${err.nozzleType ? ` <span class="nozzle-type-inline">${err.nozzleType}</span>` : ""}:</span> 
                                     <span>${err.reason}</span>
                                 </div>`;
                         });
@@ -1161,6 +1191,7 @@
             // VÁLTOZÁS (F04 BŐVÍTÉS): a feliraton a kijelzett sorszám (F04-nél eltolt), de a mentés továbbra is mId (M-kulcs) szerint megy.
             document.getElementById('modalSubtitle').innerHTML = `<strong>${line}</strong> &bull; Gép ${getDisplayNoForLine(line, mId)} &bull; ${side}. Oldal &bull; Nozzle ${nId}`;
             document.getElementById('errorReason').value = 'Nozzle kicsúszott';
+            document.getElementById('nozzleType').value = (error && error.nozzleType) ? error.nozzleType : '';
             document.getElementById('otherInputContainer').style.display = 'none';
             if(error) {
                 const standard = ["Nozzle kicsúszott", "PickUp Hiba", "Beültetési Hiba"];
@@ -1186,12 +1217,17 @@
             let reason = document.getElementById('errorReason').value;
             if(reason === 'Egyéb') reason = document.getElementById('otherReasonText').value;
             if(!reason) reason = "Hiba";
+            const nozzleType = document.getElementById('nozzleType').value;
             const timestamp = new Date().toISOString();
-            set(ref(db, `smt_errors/${currentSelection.line}/${currentSelection.key}`), { reason: reason, timestamp: timestamp });
-            push(ref(db, `smt_logs/${currentSelection.line}`), {
+            const activeError = { reason: reason, timestamp: timestamp };
+            if (nozzleType) activeError.nozzleType = nozzleType;
+            set(ref(db, `smt_errors/${currentSelection.line}/${currentSelection.key}`), activeError);
+            const logEntry = {
                 type: 'DISABLE', machineId: currentSelection.mId, side: currentSelection.side, nozzle: currentSelection.nId,
                 reason: reason, timestamp: timestamp
-            });
+            };
+            if (nozzleType) logEntry.nozzleType = nozzleType;
+            push(ref(db, `smt_logs/${currentSelection.line}`), logEntry);
             window.closeModal();
         }
 
@@ -1379,7 +1415,7 @@
                         <td data-label="Időpont" class="log-date">${dateStr}</td>
                         <td data-label="Állapot">${badge}</td>
                         <td data-label="Hely" class="log-loc">${locationPrefix}Gép ${getDisplayNoForLine(log._line, log.machineId)} / ${log.side}. oldal / Nozzle ${log.nozzle}</td>
-                        <td data-label="Ok / Megjegyzés" style="font-weight:700; color:var(--text-main);">${log.reason}</td>
+                        <td data-label="Ok / Megjegyzés" style="font-weight:700; color:var(--text-main);">${log.reason}${log.nozzleType ? ` <span class="nozzle-type-inline">${log.nozzleType}</span>` : ""}</td>
                         <td data-label="Művelet" class="no-print" align="center">
                             <button class="btn-delete" onclick="window.deleteLog('${log._line}', '${log._id}')" title="Törlés">✕</button>
                         </td>
