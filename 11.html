@@ -322,6 +322,12 @@
         #nozzleType { margin-top:8px; min-height:46px; background:#fff; border-color:#93c5fd; text-transform:none; }
         #nozzleType:focus { box-shadow:0 0 0 3px rgba(59,130,246,.14); }
         .nozzle-type-inline { display:inline-flex; margin-left:5px; padding:1px 5px; border-radius:5px; background:#dbeafe; color:#1d4ed8; font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:900; }
+        /* Csak a hibás, nozzle-típussal rögzített szár kap második sort.
+           A rács többi kártyája az eredeti méretén marad. */
+        .nozzle-btn.error.has-nozzle-type { min-height:44px; height:auto !important; flex-direction:column; gap:2px; padding:4px 2px; line-height:1; }
+        .nozzle-btn-number { font-family:'JetBrains Mono',monospace; font-size:.82rem; font-weight:900; line-height:1; }
+        .nozzle-btn-type { display:block; max-width:calc(100% - 4px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:2px 4px; border:1px solid rgba(254,243,199,.42); border-radius:4px; background:rgba(69,10,10,.42); color:#fef3c7; box-shadow:inset 0 1px 0 rgba(255,255,255,.12); font-family:'JetBrains Mono',monospace; font-size:.57rem; font-weight:900; line-height:1.1; letter-spacing:-.02em; }
+        @media (max-width:768px) { .grid-15 .nozzle-btn.error.has-nozzle-type { min-height:47px; } .nozzle-btn-number { font-size:.86rem; } .nozzle-btn-type { font-size:.62rem; padding:2px 4px; } }
         @media (max-width: 480px) { .modal-box { width:calc(100% - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; padding:18px; } .nozzle-association { padding:11px; } #nozzleType { font-size:1rem; } }
         #report-generator-container { position: fixed; left: -10000px; top: 0; width: 1200px; background-color: white; z-index: 9999; font-family: 'Roboto', sans-serif; color: #2c3e50; }
         .rep-header { padding: 30px; background: #0f172a; color: white; display:flex; justify-content: space-between; align-items:center; }
@@ -1016,7 +1022,10 @@
                     tooltip = `title="Kikapcsolva: ${timeStr}&#10;Műszak: ${shiftStr}${nozzleInfo}&#10;Ok: ${errorData.reason}"`;
                 }
 
-                html += `<div class="nozzle-btn ${isError}" ${tooltip} onclick="window.openModal('${line}', '${key}', ${mId}, ${side}, ${i})">${i}</div>`;
+                        const nozzleTypeForCard = errorData && errorData.nozzleType ? String(errorData.nozzleType).replace(/[^A-Za-z0-9-]/g, '') : '';
+        const nozzleCardLabel = nozzleTypeForCard ? '<span class="nozzle-btn-number">' + i + '</span><span class="nozzle-btn-type">' + nozzleTypeForCard + '</span>' : i;
+        const nozzleCardClass = nozzleTypeForCard ? ' has-nozzle-type' : '';
+        html += '<div class="nozzle-btn ' + isError + nozzleCardClass + '" ' + tooltip + ' onclick="window.openModal(\'' + line + '\', \'' + key + '\', ' + mId + ', ' + side + ', ' + i + ')">' + nozzleCardLabel + '</div>';
             }
             return html + '</div>';
         }
