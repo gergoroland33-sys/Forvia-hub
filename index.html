@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
+<script>
+/* Kedvencekből megnyitva mindig egyszer, cache-megkerüléssel töltünk újra.
+   A __openFresh jelölő csak az újratöltéshez kell; utána rögtön eltűnik
+   a címsorból. A mentési, Firebase- és alkalmazáskódokhoz nem nyúl. */
+(() => {
+    'use strict';
+    const freshParam = '__openFresh';
+    const currentUrl = new URL(window.location.href);
+
+    if (!currentUrl.searchParams.has(freshParam)) {
+        currentUrl.searchParams.set(freshParam, String(Date.now()));
+        window.location.replace(currentUrl.toString());
+        return;
+    }
+
+    currentUrl.searchParams.delete(freshParam);
+    if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState(null, '', currentUrl.toString());
+    }
+})();
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
     <title>FORVIA HUB - MASTER SHELL</title>
