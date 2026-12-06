@@ -1239,7 +1239,7 @@
 @media(max-width:600px){.header-actions{padding:3px;gap:3px;border-radius:12px}}
 @media(max-width:350px){.header-actions{padding:2px;gap:2px;border-radius:10px}}
 @media print {
- .che-day-row th,.che-day-row td{height:4.7mm!important;max-height:4.7mm!important}
+ .che-day-row th,.che-day-row td{height:4.45mm!important;max-height:4.45mm!important}
  table.che-print-table{font-size:6pt!important}
  .che-pair{font-size:6pt!important}
  .che-codes span{font-size:5pt!important}
@@ -1314,6 +1314,74 @@
   .calendar-grid .cell.planned-cell .shift-pill{font-size:clamp(9px,16cqh,15px)}
   .calendar-grid .cell.plan-dense-cell .shift-pill{font-size:clamp(8px,11cqh,12px);padding:0 2px}
  }
+}
+
+/* Telefonon minden cellaadat középre kerül. */
+@media screen and (max-width:600px){
+ .calendar-grid .cell-header,.calendar-grid .cell.today .cell-header{justify-content:center;align-items:center;text-align:center;gap:3px}
+ .calendar-grid .cell.holiday-cell.today .today-badge{margin-left:0}
+ .calendar-grid .shift-pill{justify-content:center;text-align:center;gap:3px}
+ .calendar-grid .shift-pill span{margin-right:0}
+ .calendar-grid .shift-display-big{align-items:center;justify-content:center;text-align:center}
+ .calendar-grid .plan-badges{justify-content:center;align-items:center;text-align:center}
+ .calendar-grid .plan-badge{justify-self:stretch;text-align:center}
+}
+@media screen and (max-width:600px) and (min-height:491px){
+ .calendar-grid .plan-badge:nth-child(odd):nth-last-child(2){grid-column:1 / -1;justify-self:center;width:50%}
+}
+@media screen and (max-width:600px) and (max-height:490px){.cell.today .plan-badges{left:2px}}
+
+@media screen and (max-width:600px) and (max-height:490px){
+ .calendar-grid .cell .plan-badges,.calendar-grid .cell.today .plan-badges{left:50%;top:8px;transform:translateX(-50%)}
+ .calendar-grid .cell .shift-pill{position:absolute;bottom:1px;width:calc(50% - 2px);font-size:7px;line-height:1;padding:0}
+ .calendar-grid .cell .shift-pill:nth-child(2){left:1px}.calendar-grid .cell .shift-pill:nth-child(3){right:1px}
+ .calendar-grid .cell .shift-display-big{position:absolute;bottom:1px;left:1px;right:1px;margin:0;min-height:8px}
+}
+@media screen and (max-width:600px) and (max-height:490px){.calendar-grid .cell .shift-display-big{height:8px;min-height:0;padding:0;gap:1px;overflow:hidden}.calendar-grid .cell .shift-display-big .sd-icon,.calendar-grid .cell .shift-display-big .sd-label{font-size:6px;line-height:1}}
+@media screen and (max-width:600px) and (max-height:490px){.calendar-grid .cell.today .plan-badges{top:9px}}
+@media screen and (max-width:600px) and (max-height:490px){.calendar-grid .cell .plan-badges,.calendar-grid .cell.today .plan-badges{top:9px}.calendar-grid .cell .plan-badge{font-size:5px}.calendar-grid .cell .plan-mini{font-size:5px}}
+
+@media print {
+ /* A teljes kétnyelvű jelmagyarázat és a kiírt statisztika számára fenntartott hely. */
+ .che-print-page .che-day-row th,.che-print-page .che-day-row td,.che-print-page.che-dense .che-day-row th,.che-print-page.che-dense .che-day-row td{height:4.05mm!important;max-height:4.05mm!important}
+ .che-full-legend,.che-full-stat{margin-top:1.6mm;border:.2mm solid #cbd6df;border-radius:1.6mm;padding:1.4mm 1.8mm;background:#f8fafc;color:#263c52;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .che-full-legend>strong,.che-full-stat-title strong{display:block;color:#243c53;font-size:6.5pt;line-height:1.2;margin-bottom:.6mm}
+ .che-legend-columns{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.che-legend-col{display:flex;flex-direction:column;gap:.45mm}
+ .che-legend-entry{display:grid;grid-template-columns:7.5mm 1fr;gap:1mm;align-items:start;font-size:5.2pt;line-height:1.15;min-width:0}
+ .che-legend-entry b{display:block;text-align:center;border-radius:.6mm;color:#111;font-size:5pt;line-height:1.3;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .che-legend-note{color:#4b6176;font-size:4.85pt;line-height:1.12}.che-legend-shift{font-size:5.1pt;color:#4b6176;margin-top:.7mm}
+ .che-full-stat-title{display:flex;align-items:baseline;justify-content:space-between;gap:2mm}.che-full-stat-title span{font-size:5.2pt;color:#4b6176}
+ table.che-full-stat-table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:5.25pt;line-height:1.15;color:#263c52}
+ table.che-full-stat-table th,table.che-full-stat-table td{padding:.32mm .5mm;border-bottom:.12mm solid #dce5ec;vertical-align:middle;font-weight:400;text-align:center;overflow-wrap:anywhere}
+ table.che-full-stat-table th:first-child{width:37%;text-align:left}table.che-full-stat-table thead th{font-weight:700;color:#31516d}table.che-full-stat-table tbody th{font-weight:600}table.che-full-stat-table tr:last-child>*{border-bottom:0}
+}
+
+@media print{
+ @page{size:A4 portrait;margin:9mm}
+ .che-print-page .che-day-row th,.che-print-page .che-day-row td{height:4.45mm!important;max-height:4.45mm!important}
+ .che-print-page.che-medium-dense .che-day-row th,.che-print-page.che-medium-dense .che-day-row td{height:4.3mm!important;max-height:4.3mm!important}
+ .che-print-page.che-extra-dense .che-day-row th,.che-print-page.che-extra-dense .che-day-row td{height:4.3mm!important;max-height:4.3mm!important}
+ .che-print-page .che-pair{font-size:6.2pt!important}
+ .che-print-page table.che-print-table{font-size:6.2pt!important}
+}
+@media print{
+ .che-print-page.che-full-year .che-day-row th,.che-print-page.che-full-year .che-day-row td{height:4.15mm!important;max-height:4.15mm!important}
+ .che-print-page.che-full-year .che-pair{font-size:5.7pt!important}
+ .che-print-page.che-full-year .che-codes span{font-size:4.5pt!important}
+ .che-print-page.che-full-year .che-codes.che-many span{font-size:3.7pt!important}
+}
+
+/* Belső nyomtatási biztonsági margó akkor is, ha a böngésző margója Nincs. */
+@media print {
+ @page {size:A4 portrait;margin:0}
+ #printContainer{box-sizing:border-box!important;width:100%!important;height:auto!important;padding:9mm!important;margin:0!important}
+}
+
+@media print{
+ .che-print-page .che-day-row th,.che-print-page .che-day-row td{height:4.55mm!important;max-height:4.55mm!important}
+ .che-print-page.che-medium-dense .che-day-row th,.che-print-page.che-medium-dense .che-day-row td{height:4.4mm!important;max-height:4.4mm!important}
+ .che-print-page.che-extra-dense .che-day-row th,.che-print-page.che-extra-dense .che-day-row td{height:4.3mm!important;max-height:4.3mm!important}
+ .che-print-page.che-full-year .che-day-row th,.che-print-page.che-full-year .che-day-row td{height:4.2mm!important;max-height:4.2mm!important}
 }
     </style>
 </head>
@@ -1412,7 +1480,7 @@
     <dialog id="planExplanation" class="ex-dialog" aria-labelledby="planExplanationTitle"><div class="ex-header"><h2 id="planExplanationTitle">ⓘ <span id="planExplanationYear"></span> · Éves magyarázat</h2><button class="ex-close" type="button" onclick="document.getElementById('planExplanation').close()">Bezárás</button></div><div class="ex-body" id="planExplanationBody"></div></dialog>
     <dialog id="planDialog" class="plan-dialog" aria-labelledby="planDialogTitle"><h2 id="planDialogTitle"></h2><div id="planDialogContent"></div><button type="button" onclick="document.getElementById('planDialog').close()">Bezárás</button></dialog>
 
-<script type="application/json" id="plan-data">{"year":2026,"days":{"2026-12-24":["NH"],"2026-12-25":["NH"],"2026-12-26":["NH"],"2026-12-27":["GH"],"2026-12-28":["GH"],"2026-12-29":["GH"],"2026-12-30":["GH"],"2026-12-31":["GH"]}}</script>
+<script type="application/json" id="plan-data">{"year":2026,"days":{"2026-12-24":["NH"],"2026-12-25":["NH"],"2026-12-26":["NH"],"2026-12-27":["GH"],"2026-12-28":["GH"],"2026-12-29":["GH"],"2026-12-30":["GH"],"2026-12-31":["GH"],"2026-01-01":["NH"],"2026-01-02":["GH"],"2026-07-30":["GH"],"2026-07-31":["GH"],"2026-08-01":["GH"],"2026-08-02":["GH"],"2026-08-03":["GH"],"2026-08-04":["GH"],"2026-08-05":["GH"],"2026-08-06":["GH"]}}</script>
 <script>
     const userPlan=JSON.parse(document.getElementById('plan-data').textContent);
     const planLabels={NH:'Munkaszüneti nap',RD:'Áthelyezett pihenőnap',GH:'Általános szabadság',CH:'Clarion pihenőnap',CHN:'Clarion pihenőnap áthelyezett munkanap nélkül',M:'Áthelyezett munkanap'};
@@ -1443,11 +1511,29 @@ function prepareChePrint(){
   let wr=document.createElement('tr');wr.className='che-week-row';let wh=document.createElement('th');wh.textContent='Hét száma';wr.append(wh);for(let m=0;m<12;m++){let td=document.createElement('td'),d=1+w*7-offsets[m],last=new Date(Date.UTC(year,m+1,0)).getUTCDate();td.textContent=d<=last&&d+6>=1?String(weekNo(year,m,Math.max(1,d))).padStart(2,'0'):'';wr.append(td)}body.append(wr);
   for(let wd=0;wd<7;wd++){let tr=document.createElement('tr');tr.className='che-day-row';let th=document.createElement('th');th.textContent=names[wd];tr.append(th);for(let m=0;m<12;m++){let d=w*7+wd-offsets[m]+1,last=new Date(Date.UTC(year,m+1,0)).getUTCDate(),td=document.createElement('td');if(d<1||d>last){td.className='che-empty';tr.append(td);continue}if(wd===5)td.className='che-sat';if(wd===6)td.className='che-sun';let iso=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,codes=getPlans(iso),pair=getShiftForDate(new Date(year,m,d));if(codes.length){td.classList.add('che-marked');const colors=codes.map(c=>printColors[c]);td.style.setProperty('--che-color',colors.length===1?colors[0]:`linear-gradient(135deg,${colors.map((c,i)=>`${c} ${100*i/colors.length}%,${c} ${100*(i+1)/colors.length}%`).join(',')})`)}let top=document.createElement('div');top.className='che-pair';top.textContent=`${d} ${pair.day}-${pair.night}`;td.append(top);if(codes.length){let line=document.createElement('div');line.className='che-codes'+(codes.length>3?' che-many':'');codes.forEach(code=>{let b=document.createElement('span');b.textContent=code;b.style.background=planColors[code].bright;line.append(b)});td.append(line)}tr.append(td)}body.append(tr)}
  }
- table.append(body);let shell=document.createElement('div');shell.className='che-print-shell';shell.append(table);page.append(shell);let legend=document.createElement('div');legend.className='che-print-legend';let title=document.createElement('strong');title.textContent='Jelmagyarázat';legend.append(title);Object.entries(planLabels).forEach(([code,label])=>{let row=document.createElement('div'),b=document.createElement('b');b.style.background=printColors[code];b.textContent=code;row.append(b,document.createTextNode(' '+label));legend.append(row)});let weekend=document.createElement('div');weekend.className='che-weekend-note';weekend.textContent='Kék: szombat  ·  Narancs: vasárnap  ·  A–B: nappalos–éjszakás műszak';legend.append(weekend);page.append(legend);
- let selected=Object.entries(userPlan.days).filter(([date,codes])=>date.startsWith(year+'-')&&codes.some(code=>planLabels[code]));
- if(selected.length){let stats=Object.fromEntries(['A','B','C','D'].map(s=>[s,{}]));selected.forEach(([date,codes])=>{let [y,m,d]=date.split('-').map(Number),pair=getShiftForDate(new Date(y,m-1,d));codes.forEach(code=>{if(!planLabels[code])return;[[pair.day,'day'],[pair.night,'night']].forEach(([shift,side])=>{let n=stats[shift][code]||(stats[shift][code]={day:0,night:0});n[side]++})})});
- if(Math.max(...Object.values(stats).map(x=>Object.keys(x).length))>4)page.classList.add('che-dense');
- let section=document.createElement('section');section.className='che-print-stat-section';let head=document.createElement('div');head.className='che-print-stat-head';let title=document.createElement('strong');title.textContent='Tervezett napok műszakonként';let note=document.createElement('span');note.textContent='Érintettség · N: nappal / É: éjszaka';head.append(title,note);section.append(head);let grid=document.createElement('div');grid.className='che-print-stat-grid';['A','B','C','D'].forEach(shift=>{let card=document.createElement('div');card.className='che-print-stat-card';let h=document.createElement('h3');h.textContent=shift+' MŰSZAK';card.append(h);let entries=Object.entries(stats[shift]);if(!entries.length){let p=document.createElement('p');p.className='che-stat-empty';p.textContent='Nincs érintett nap';card.append(p)}else entries.forEach(([code,n])=>{let p=document.createElement('p');p.textContent=`${code}  ${n.day+n.night} nap  ·  N ${n.day} / É ${n.night}`;card.append(p)});grid.append(card)});section.append(grid);page.append(section)}
+ table.append(body);let shell=document.createElement('div');shell.className='che-print-shell';shell.append(table);page.append(shell);let legend=document.createElement('section');legend.className='che-full-legend';let legendTitle=document.createElement('strong');legendTitle.textContent='Jelmagyarázat / Legend';legend.append(legendTitle);let legendColumns=document.createElement('div');legendColumns.className='che-legend-columns';
+const legendEntries=[
+ {code:'Szo',color:'#8db4e3',name:'Szombat / Saturday'},
+ {code:'Vas',color:'#ffc000',name:'Vasárnap / Sunday'},
+ {code:'NH',color:printColors.NH,name:'Munkaszüneti nap / National holiday'},
+ {code:'RD',color:printColors.RD,name:'Áthelyezett pihenőnap / Replacement day',note:'(Kormányzat által szabályozva) / (Determined by Government)'},
+ {code:'GH',color:printColors.GH,name:'Általános szabadság / General holiday',note:'(Minden munkatárs részére fizetett szabadság egyazon időpontban)',english:'(All employees have to use own paid holiday at the same time)'},
+ {code:'CH',color:printColors.CH,name:'Clarion pihenőnap / Clarion holiday',note:'(Áthelyezett pihenőnap munkáltató által szabályozva)',english:'(Replacement rest day)'},
+ {code:'CHN',color:printColors.CHN,name:'Clarion pihenőnap / Clarion holiday',note:'(Áthelyezett munkanap nélkül) / (Without replacement working day)'},
+ {code:'M',color:printColors.M,name:'Áthelyezett munkanap / Replacement working day'}
+];
+[legendEntries.slice(0,4),legendEntries.slice(4)].forEach(entries=>{let col=document.createElement('div');col.className='che-legend-col';entries.forEach(entry=>{let row=document.createElement('div');row.className='che-legend-entry';let badge=document.createElement('b');badge.style.background=entry.color;badge.textContent=entry.code;let content=document.createElement('div');let name=document.createElement('div');name.textContent=entry.name;content.append(name);if(entry.note){let note=document.createElement('div');note.className='che-legend-note';note.textContent=entry.note;content.append(note)}if(entry.english){let note=document.createElement('div');note.className='che-legend-note';note.textContent=entry.english;content.append(note)}row.append(badge,content);col.append(row)});legendColumns.append(col)});legend.append(legendColumns);let shiftNote=document.createElement('div');shiftNote.className='che-legend-shift';shiftNote.textContent='A–B: nappalos–éjszakás műszak / Day–night shift';legend.append(shiftNote);page.append(legend);
+let selected=Object.entries(userPlan.days).filter(([date,codes])=>date.startsWith(year+'-')&&codes.some(code=>planLabels[code]));
+const markedRows=new Set(selected.map(([iso])=>{const [y,m,d]=iso.split('-').map(Number);return (new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7+d-1}));
+if(markedRows.size>18)page.classList.add('che-full-year');
+if(selected.length){
+ let stats=Object.fromEntries(['A','B','C','D'].map(shift=>[shift,{}]));
+ selected.forEach(([date,codes])=>{let [y,m,d]=date.split('-').map(Number),pair=getShiftForDate(new Date(y,m-1,d));codes.forEach(code=>{if(!planLabels[code])return;[[pair.day,'day'],[pair.night,'night']].forEach(([shift,side])=>{let n=stats[shift][code]||(stats[shift][code]={day:0,night:0});n[side]++})})});
+ let section=document.createElement('section');section.className='che-full-stat';let header=document.createElement('div');header.className='che-full-stat-title';let title=document.createElement('strong');title.textContent='Tervezett napok műszakonként';let note=document.createElement('span');note.textContent='Érintettség: összes nap (nappal / éjszaka)';header.append(title,note);section.append(header);
+ let table=document.createElement('table');table.className='che-full-stat-table';let thead=document.createElement('thead'),headRow=document.createElement('tr');['Jelölés neve','A műszak','B műszak','C műszak','D műszak'].forEach(text=>{let th=document.createElement('th');th.textContent=text;headRow.append(th)});thead.append(headRow);table.append(thead);let body=document.createElement('tbody');
+ Object.keys(planLabels).filter(code=>['A','B','C','D'].some(shift=>stats[shift][code])).forEach(code=>{let row=document.createElement('tr'),name=document.createElement('th');name.scope='row';name.textContent=planLabels[code];row.append(name);['A','B','C','D'].forEach(shift=>{let td=document.createElement('td'),n=stats[shift][code];td.textContent=n?`${n.day+n.night} nap (${n.day} / ${n.night})`:'–';row.append(td)});body.append(row)});table.append(body);section.append(table);page.append(section);if(body.rows.length>=5)page.classList.add('che-extra-dense');else if(body.rows.length>=3)page.classList.add('che-medium-dense')
+}
+
  container.append(page);setTimeout(()=>window.print(),100);
 }
 
