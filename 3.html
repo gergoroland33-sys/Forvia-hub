@@ -1303,6 +1303,18 @@
  .plan-badges{position:absolute;left:2px;top:1px;width:auto;z-index:8}
  .cell.today .plan-badges{left:20px}
 }
+
+/* Telefonon a műszakbetűk a cella magasságához igazodnak. */
+@media screen and (max-width:600px) and (min-height:491px){
+ .calendar-grid .cell{container-type:size}
+ .calendar-grid .cell .shift-pill{font-size:12px;line-height:1;padding:1px 2px}
+ .calendar-grid .cell.plan-dense-cell .shift-pill{font-size:8px;padding:0 2px}
+ @supports (font-size:1cqh){
+  .calendar-grid .cell .shift-pill{font-size:clamp(9px,20cqh,17px)}
+  .calendar-grid .cell.planned-cell .shift-pill{font-size:clamp(9px,16cqh,15px)}
+  .calendar-grid .cell.plan-dense-cell .shift-pill{font-size:clamp(8px,11cqh,12px);padding:0 2px}
+ }
+}
     </style>
 </head>
 <body>
@@ -1607,6 +1619,7 @@ function prepareChePrint(){
             let cellClass = `cell ${isToday ? 'today' : ''} ${isWeekend ? 'weekend' : ''} ${isHoliday ? 'holiday-cell' : ''}`;
             const plans=getPlans(isoDate);
             if(plans.length) cellClass+=' planned-cell';
+            if(plans.length >= 3) cellClass+=' plan-dense-cell';
             if(plans.length >= 3) grid.classList.add('has-many-plan-badges');
             else if(plans.length === 2) grid.classList.add('has-two-plan-badges');
             let titleAttr = plans.length ? `title="${isoDate} · ${planDetails(isoDate)}" role="button" tabindex="0" onclick="showPlanDetails('${isoDate}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPlanDetails('${isoDate}')}"` : (isHoliday ? `title="${holidayName}"` : '');
