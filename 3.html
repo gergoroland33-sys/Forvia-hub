@@ -1248,6 +1248,28 @@
  .che-print-stat-card p{font-size:5.6pt!important}
 }
 @media print{.che-print-page.che-dense .che-day-row th,.che-print-page.che-dense .che-day-row td{height:4.35mm!important;max-height:4.35mm!important}.che-print-page.che-dense .che-print-stat-card p{font-size:5.2pt!important}}
+
+/* Telefonon a gombok és a dátumcellák kényelmesen elkülönülnek. */
+@media screen and (max-width: 600px) {
+ .app-header{height:auto;min-height:57px;padding:8px 10px;gap:6px}
+ .logo-area{flex:0 0 auto}.logo-area h1{font-size:.87rem}
+ .header-actions{display:flex;flex:0 0 auto;gap:5px;padding:4px;border-radius:13px}
+ .header-actions .btn-modern{min-height:36px;padding:7px 10px;font-size:.72rem;justify-content:center}
+ .header-actions .btn-print{display:none!important}
+ .header-actions .btn-stats{min-width:40px}
+ .filter-container{padding-top:8px;padding-bottom:7px}
+ .calendar-section{padding:0 8px 8px}
+ .cal-grid-wrapper{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#506581 transparent}
+ .calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(6,minmax(98px,1fr));min-height:588px;gap:4px}
+ .cell{min-width:0;padding:4px 3px;gap:2px}
+ .cell-header{min-height:14px}
+ .shift-pill{min-height:16px;flex-shrink:0}
+ .plan-badges{flex-shrink:0;gap:2px;justify-content:center}
+ .plan-badge{flex:0 0 auto;min-width:0;padding:2px 3px;font-size:9px}
+}
+@media screen and (max-width:350px){.app-header{padding-left:7px;padding-right:7px}.header-actions{gap:4px;padding:3px}.header-actions .btn-modern{padding:7px 8px;min-height:36px}.calendar-grid{gap:3px}.cell{padding:3px 2px}.plan-badge{padding:2px;font-size:9px}}
+@media screen and (max-width:600px){.calendar-grid.has-many-plan-badges{grid-template-rows:repeat(6,minmax(180px,1fr));min-height:1080px}}
+@media screen and (max-width:600px){.calendar-grid.has-two-plan-badges:not(.has-many-plan-badges){grid-template-rows:repeat(6,minmax(120px,1fr));min-height:720px}}
     </style>
 </head>
 <body>
@@ -1518,6 +1540,7 @@ function prepareChePrint(){
         document.getElementById('monthLabel').innerText = `${year} ${monthNames[month].toUpperCase()}`;
         
         const grid = document.getElementById('calGrid');
+        grid.classList.remove('has-many-plan-badges','has-two-plan-badges');
         grid.innerHTML = '';
         
         const firstDay = new Date(year, month, 1);
@@ -1548,6 +1571,8 @@ function prepareChePrint(){
             let cellClass = `cell ${isToday ? 'today' : ''} ${isWeekend ? 'weekend' : ''} ${isHoliday ? 'holiday-cell' : ''}`;
             const plans=getPlans(isoDate);
             if(plans.length) cellClass+=' planned-cell';
+            if(plans.length >= 3) grid.classList.add('has-many-plan-badges');
+            else if(plans.length === 2) grid.classList.add('has-two-plan-badges');
             let titleAttr = plans.length ? `title="${isoDate} · ${planDetails(isoDate)}" role="button" tabindex="0" onclick="showPlanDetails('${isoDate}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPlanDetails('${isoDate}')}"` : (isHoliday ? `title="${holidayName}"` : '');
             const planStyle=plans.length?`style="--plan-background:${planBackground(plans)};--plan-border:${planColors[plans[0]].bright}"`:'';
             const plannedHtml=plans.length?`<div class="plan-badges">${plans.map(code=>`<span class="plan-badge" style="--badge-color:${planColors[code].bright}">${code}</span>`).join('')}</div>`:'';
