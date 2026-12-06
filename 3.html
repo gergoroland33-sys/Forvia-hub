@@ -1270,6 +1270,39 @@
 @media screen and (max-width:350px){.app-header{padding-left:7px;padding-right:7px}.header-actions{gap:4px;padding:3px}.header-actions .btn-modern{padding:7px 8px;min-height:36px}.calendar-grid{gap:3px}.cell{padding:3px 2px}.plan-badge{padding:2px;font-size:9px}}
 @media screen and (max-width:600px){.calendar-grid.has-many-plan-badges{grid-template-rows:repeat(6,minmax(180px,1fr));min-height:1080px}}
 @media screen and (max-width:600px){.calendar-grid.has-two-plan-badges:not(.has-many-plan-badges){grid-template-rows:repeat(6,minmax(120px,1fr));min-height:720px}}
+
+.plan-mini{display:none}
+@media screen and (max-width:600px){
+ .cal-grid-wrapper{overflow:hidden;min-height:0}
+ .calendar-grid,.calendar-grid.has-two-plan-badges:not(.has-many-plan-badges),.calendar-grid.has-many-plan-badges{height:100%;min-height:0;grid-template-rows:repeat(var(--visible-weeks,6),minmax(0,1fr));gap:3px}
+ .cell{padding:2px;gap:1px;min-height:0}
+ .cell-header{min-height:0;margin-bottom:auto}
+ .shift-pill{min-height:0;line-height:1;padding:2px 3px}
+ .plan-badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;min-width:0;margin-top:1px}
+ .plan-badge{display:block;min-width:0;max-width:100%;padding:1px 0;font-size:clamp(7px,1.05vh,9px);line-height:1;text-align:center;letter-spacing:-.03em}
+ .shift-display-big{flex:1;min-height:0;flex-direction:row;gap:2px;margin-top:0;padding:1px}
+ .shift-display-big .sd-icon{font-size:clamp(9px,1.7vh,15px)}
+ .shift-display-big .sd-label{font-size:clamp(6px,.9vh,9px);letter-spacing:0}
+}
+@media screen and (max-width:600px) and (max-height:490px){
+ .app-header{min-height:38px;padding:2px 7px}.header-actions .btn-modern{min-height:30px;padding:4px 8px}
+ .filter-container{padding:2px 8px;gap:2px}.segmented-control{height:27px}.cal-header{margin-bottom:1px;padding:0 3px}.cal-nav-btn{width:24px;height:24px}
+ .weekdays{margin-bottom:1px}.weekday{padding:0;font-size:8px}.calendar-grid{gap:2px!important}.cell{padding:1px;gap:0}
+ .cell-header{margin-bottom:0}.date-num{font-size:8px;line-height:1}.today-badge{font-size:6px;padding:1px}
+ .shift-pill{font-size:7px;line-height:1;padding:0 2px;border-radius:3px}.shift-display-big{gap:1px}.shift-display-big .sd-icon{font-size:8px}.shift-display-big .sd-label{font-size:6px}
+ .plan-badges{display:flex;justify-content:center;flex-wrap:nowrap;gap:1px;margin:0}.plan-badge{font-size:6px;padding:0 2px}.plan-badge:nth-child(n+2){display:none}.plan-mini:not(:empty){display:inline-block;font-size:6px;line-height:1;color:#e5e7eb;font-weight:800}
+}
+
+@media screen and (max-width:600px){
+ .cell{padding:1px;gap:0}.cell-header{flex-shrink:0}
+ .shift-pill{font-size:clamp(7px,1.1vh,10px);padding:0 2px}
+ .plan-badges{gap:0;margin-top:0}.plan-badge{padding:0;line-height:1}
+}
+
+@media screen and (max-width:600px) and (max-height:490px){
+ .plan-badges{position:absolute;left:2px;top:1px;width:auto;z-index:8}
+ .cell.today .plan-badges{left:20px}
+}
     </style>
 </head>
 <body>
@@ -1548,7 +1581,10 @@ function prepareChePrint(){
         let startDayIndex = firstDay.getDay() - 1; 
         if(startDayIndex === -1) startDayIndex = 6; 
 
-        let totalCells = 42;
+        const phoneLayout=window.matchMedia('(max-width: 600px)').matches;
+        const weekRows=phoneLayout ? Math.ceil((startDayIndex + lastDay.getDate()) / 7) : 6;
+        grid.style.setProperty('--visible-weeks', weekRows);
+        let totalCells = weekRows * 7;
         let dayCounter = 1;
 
         for(let i = 0; i < totalCells; i++) {
@@ -1575,7 +1611,7 @@ function prepareChePrint(){
             else if(plans.length === 2) grid.classList.add('has-two-plan-badges');
             let titleAttr = plans.length ? `title="${isoDate} · ${planDetails(isoDate)}" role="button" tabindex="0" onclick="showPlanDetails('${isoDate}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPlanDetails('${isoDate}')}"` : (isHoliday ? `title="${holidayName}"` : '');
             const planStyle=plans.length?`style="--plan-background:${planBackground(plans)};--plan-border:${planColors[plans[0]].bright}"`:'';
-            const plannedHtml=plans.length?`<div class="plan-badges">${plans.map(code=>`<span class="plan-badge" style="--badge-color:${planColors[code].bright}">${code}</span>`).join('')}</div>`:'';
+            const plannedHtml=plans.length?`<div class="plan-badges">${plans.map(code=>`<span class="plan-badge" style="--badge-color:${planColors[code].bright}">${code}</span>`).join('')}<span class="plan-mini">${plans.length > 1 ? '+'+(plans.length-1) : ''}</span></div>`:'';
             let shiftsHtml = '';
 
             if(currentFilter === 'ALL') {
@@ -2019,6 +2055,7 @@ function prepareChePrint(){
     }
     setRealVH();
     window.addEventListener('resize', setRealVH);
+    window.addEventListener('resize', renderCalendar);
     window.addEventListener('orientationchange', () => {
         // orientation change után pici delay kell hogy a böngésző stabilizálja a méretet
         setTimeout(setRealVH, 100);
