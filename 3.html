@@ -1388,6 +1388,23 @@
 .header-actions .jpeg-save:disabled{opacity:.55;cursor:wait}
 @media screen and (max-width:600px){.header-actions .jpeg-save{min-width:36px;padding:7px 8px}}
 @media screen and (max-width:350px){.header-actions .jpeg-save{min-width:31px;padding:6px 6px}}
+
+/* Az éves nyomtatásban a dátum és a műszakpár finom elkülönítése. */
+@media print {
+ .che-print-page .che-pair{text-align:center!important;white-space:nowrap;line-height:1.04!important}
+ .che-print-page .che-date-label{display:inline-block;vertical-align:baseline}
+ .che-print-page .che-shift-outline{display:inline-block;vertical-align:baseline;margin-left:.4mm;padding:0 .3mm;border:.14mm solid #8090a1;border-radius:.65mm;background:rgba(255,255,255,.28);font-size:.84em;font-weight:700;line-height:1;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+
+/* Finomabb belső térköz és kissé magasabb éves cellák. */
+@media print {
+ .che-print-page .che-shift-outline{margin-left:.45mm;padding:.08mm .55mm;line-height:1.04}
+ .che-print-page .che-day-row th,.che-print-page .che-day-row td{height:4.65mm!important;max-height:4.65mm!important}
+ .che-print-page.che-medium-dense .che-day-row th,.che-print-page.che-medium-dense .che-day-row td{height:4.4mm!important;max-height:4.4mm!important}
+ .che-print-page.che-extra-dense .che-day-row th,.che-print-page.che-extra-dense .che-day-row td{height:4.3mm!important;max-height:4.3mm!important}
+ .che-print-page.che-full-year .che-day-row th,.che-print-page.che-full-year .che-day-row td{height:4.2mm!important;max-height:4.2mm!important}
+}
+@media print{.che-print-page.che-two-codes:not(.che-full-year) .che-day-row th,.che-print-page.che-two-codes:not(.che-full-year) .che-day-row td{height:4.55mm!important;max-height:4.55mm!important}}
     </style>
 </head>
 <body>
@@ -1535,7 +1552,7 @@ function prepareChePrint({shouldPrint=true}={}){
  function weekNo(y,m,d){let dt=new Date(Date.UTC(y,m,d)),wd=dt.getUTCDay()||7;dt.setUTCDate(dt.getUTCDate()+4-wd);let first=new Date(Date.UTC(dt.getUTCFullYear(),0,1));return Math.ceil(((dt-first)/86400000+1)/7)}
  for(let w=0;w<6;w++){
   let wr=document.createElement('tr');wr.className='che-week-row';let wh=document.createElement('th');wh.textContent='Hét száma';wr.append(wh);for(let m=0;m<12;m++){let td=document.createElement('td'),d=1+w*7-offsets[m],last=new Date(Date.UTC(year,m+1,0)).getUTCDate();td.textContent=d<=last&&d+6>=1?String(weekNo(year,m,Math.max(1,d))).padStart(2,'0'):'';wr.append(td)}body.append(wr);
-  for(let wd=0;wd<7;wd++){let tr=document.createElement('tr');tr.className='che-day-row';let th=document.createElement('th');th.textContent=names[wd];tr.append(th);for(let m=0;m<12;m++){let d=w*7+wd-offsets[m]+1,last=new Date(Date.UTC(year,m+1,0)).getUTCDate(),td=document.createElement('td');if(d<1||d>last){td.className='che-empty';tr.append(td);continue}if(wd===5)td.className='che-sat';if(wd===6)td.className='che-sun';let iso=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,codes=getPlans(iso),pair=getShiftForDate(new Date(year,m,d));if(codes.length){td.classList.add('che-marked');const colors=codes.map(c=>printColors[c]);td.style.setProperty('--che-color',colors.length===1?colors[0]:`linear-gradient(135deg,${colors.map((c,i)=>`${c} ${100*i/colors.length}%,${c} ${100*(i+1)/colors.length}%`).join(',')})`)}let top=document.createElement('div');top.className='che-pair';top.textContent=`${d} ${pair.day}-${pair.night}`;td.append(top);if(codes.length){let line=document.createElement('div');line.className='che-codes'+(codes.length>3?' che-many':'');codes.forEach(code=>{let b=document.createElement('span');b.textContent=code;b.style.background=planColors[code].bright;line.append(b)});td.append(line)}tr.append(td)}body.append(tr)}
+  for(let wd=0;wd<7;wd++){let tr=document.createElement('tr');tr.className='che-day-row';let th=document.createElement('th');th.textContent=names[wd];tr.append(th);for(let m=0;m<12;m++){let d=w*7+wd-offsets[m]+1,last=new Date(Date.UTC(year,m+1,0)).getUTCDate(),td=document.createElement('td');if(d<1||d>last){td.className='che-empty';tr.append(td);continue}if(wd===5)td.className='che-sat';if(wd===6)td.className='che-sun';let iso=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,codes=getPlans(iso),pair=getShiftForDate(new Date(year,m,d));if(codes.length){td.classList.add('che-marked');const colors=codes.map(c=>printColors[c]);td.style.setProperty('--che-color',colors.length===1?colors[0]:`linear-gradient(135deg,${colors.map((c,i)=>`${c} ${100*i/colors.length}%,${c} ${100*(i+1)/colors.length}%`).join(',')})`)}let top=document.createElement('div');top.className='che-pair';let dateLabel=document.createElement('span');dateLabel.className='che-date-label';dateLabel.textContent=`${d}.`;let shiftLabel=document.createElement('span');shiftLabel.className='che-shift-outline';shiftLabel.textContent=`${pair.day}-${pair.night}`;top.append(dateLabel,shiftLabel);td.append(top);if(codes.length){let line=document.createElement('div');line.className='che-codes'+(codes.length>3?' che-many':'');codes.forEach(code=>{let b=document.createElement('span');b.textContent=code;b.style.background=planColors[code].bright;line.append(b)});td.append(line)}tr.append(td)}body.append(tr)}
  }
  table.append(body);let shell=document.createElement('div');shell.className='che-print-shell';shell.append(table);page.append(shell);let legend=document.createElement('section');legend.className='che-full-legend';let legendTitle=document.createElement('strong');legendTitle.textContent='Jelmagyarázat / Legend';legend.append(legendTitle);let legendColumns=document.createElement('div');legendColumns.className='che-legend-columns';
 const legendEntries=[
@@ -1557,7 +1574,7 @@ if(selected.length){
  selected.forEach(([date,codes])=>{let [y,m,d]=date.split('-').map(Number),pair=getShiftForDate(new Date(y,m-1,d));codes.forEach(code=>{if(!planLabels[code])return;[[pair.day,'day'],[pair.night,'night']].forEach(([shift,side])=>{let n=stats[shift][code]||(stats[shift][code]={day:0,night:0});n[side]++})})});
  let section=document.createElement('section');section.className='che-full-stat';let header=document.createElement('div');header.className='che-full-stat-title';let title=document.createElement('strong');title.textContent='Tervezett napok műszakonként';let note=document.createElement('span');note.textContent='Érintettség: összes nap (nappal / éjszaka)';header.append(title,note);section.append(header);
  let table=document.createElement('table');table.className='che-full-stat-table';let thead=document.createElement('thead'),headRow=document.createElement('tr');['Jelölés neve','A műszak','B műszak','C műszak','D műszak'].forEach(text=>{let th=document.createElement('th');th.textContent=text;headRow.append(th)});thead.append(headRow);table.append(thead);let body=document.createElement('tbody');
- Object.keys(planLabels).filter(code=>['A','B','C','D'].some(shift=>stats[shift][code])).forEach(code=>{let row=document.createElement('tr'),name=document.createElement('th');name.scope='row';name.textContent=planLabels[code];row.append(name);['A','B','C','D'].forEach(shift=>{let td=document.createElement('td'),n=stats[shift][code];td.textContent=n?`${n.day+n.night} nap (${n.day} / ${n.night})`:'–';row.append(td)});body.append(row)});table.append(body);section.append(table);page.append(section);if(body.rows.length>=5)page.classList.add('che-extra-dense');else if(body.rows.length>=3)page.classList.add('che-medium-dense')
+ Object.keys(planLabels).filter(code=>['A','B','C','D'].some(shift=>stats[shift][code])).forEach(code=>{let row=document.createElement('tr'),name=document.createElement('th');name.scope='row';name.textContent=planLabels[code];row.append(name);['A','B','C','D'].forEach(shift=>{let td=document.createElement('td'),n=stats[shift][code];td.textContent=n?`${n.day+n.night} nap (${n.day} / ${n.night})`:'–';row.append(td)});body.append(row)});table.append(body);section.append(table);page.append(section);if(body.rows.length>=5)page.classList.add('che-extra-dense');else if(body.rows.length>=3)page.classList.add('che-medium-dense');else if(body.rows.length===2)page.classList.add('che-two-codes')
 }
 
  container.append(page);if(shouldPrint)setTimeout(()=>window.print(),100);
